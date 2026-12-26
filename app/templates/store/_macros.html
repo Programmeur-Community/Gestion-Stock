@@ -1,0 +1,16 @@
+{% macro render_nav_link(label, endpoint, icon_class) %}
+	{% set current_endpoint = request.endpoint %}
+
+	{% set is_active = "active" if current_endpoint == endpoint else "" %}
+
+  <a
+    href="{{ url_for(endpoint) }}"
+    class="sidebar-link {{ is_active }}"
+    {% if is_active == "active" %}aria-current="page"{% endif %}
+  >
+    <i class="{{ icon_class }}" aria-hidden="true"></i>
+    {% if label != "" %}
+      <span class="text-truncate">{{ label }}</span>
+    {% endif %}
+  </a>
+{% endmacro %}

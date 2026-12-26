@@ -1,0 +1,39 @@
+{% extends "main/_base_main.html" %}
+
+{% block page_title %}
+  Déconnexion
+{% endblock %}
+
+{% block main %}
+  <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+    <a href="{{ url_for('main.index') }}" class="btn btn-light link-primary">
+      <i class="fa-solid fa-arrow-left me-1"></i> Page d'accueil
+    </a>
+  </div>
+
+  <button
+    type="button"
+    class="btn btn-danger"
+    data-bs-toggle="modal"
+    data-bs-target="#modalLogout"
+  >
+    <i class="fa-solid fa-sign-out me-1"></i> Se déconnecter
+  </button>
+
+  <div class="modal fade bg-blur" id="modalLogout" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <form action="{{ url_for('main.logout') }}" method="post" class="w-100">
+          {{ logout_user_form.hidden_tag() }}
+          <div class="modal-body text-center">
+            <p>Voulez-vous vraiment vous déconnecter ?</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark w-100" data-bs-dismiss="modal">Annuler</button>
+            {{ logout_user_form.submit(class="btn btn-danger w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

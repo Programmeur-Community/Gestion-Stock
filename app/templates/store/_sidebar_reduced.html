@@ -1,0 +1,49 @@
+{% from "store/_macros.html" import render_nav_link %}
+
+<aside
+  class="app-sidebar reduced offcanvas-lg offcanvas-start py-3 d-none"
+  tabindex="-1"
+  aria-label="Navigation principale"
+>
+  <div class="sidebar-inner">
+    <div class="container-fluid">
+      <div class="app-brand">
+        <span class="brand-mark">
+          <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+        </span>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="container-fluid">
+      <nav class="sidebar-nav">
+        {{ render_nav_link("", "stores.index", "fa-solid fa-chart-pie") }}
+        {{ render_nav_link("", "stores.products.index", "fa-solid fa-cube") }}
+        {{ render_nav_link("", "stores.categories.index", "fa-solid fa-id-badge") }}
+        {{ render_nav_link("", "stores.movements.index", "fa-solid fa-exchange") }}
+        {{ render_nav_link("", "stores.suppliers.index", "fa-solid fa-handshake") }}
+        {% if current_user.has_role("admin") %}
+          {{ render_nav_link("", "stores.settings.index", "fa-solid fa-gear") }}
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+
+  <div class="container-fluid text-center">
+    <button
+      type="button"
+      class="btn btn-light border text-secondary px-2 py-1"
+      id="btnToggleShowSidebar"
+      title="Développer le menu"
+    >
+      <i class="fa-solid fa-chevron-right d-flex" style="font-size: 11px;"></i>
+    </button>
+  </div>
+    
+  <hr>
+
+  <div class="container-fluid text-center" aria-label="Version">
+    <span class="small text-tertiary">1.0.0</span>
+  </div>
+</aside>

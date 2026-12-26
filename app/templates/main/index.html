@@ -1,0 +1,89 @@
+{% extends "main/_base_main.html" %}
+
+{% block title %}Gestion Stock{% endblock %}
+
+{% block page_title %}
+  <span id="greetingLabel">Bonjour</span>, {{ current_user.name }} !
+{% endblock %}
+
+{% block page_desc %}
+  Gérez en toute simplicité vos différents stocks.
+{% endblock %}
+
+{% block main %}
+  <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+    {% if current_user.has_role("admin") %}
+      <a href="{{ url_for('main.create_store') }}" class="btn btn-light link-primary">
+        <i class="fa-solid fa-add me-1"></i> Nouvelle boutique
+      </a>
+    {% endif %}
+    <a href="{{ url_for('main.manage_account') }}" class="btn btn-light link-primary">
+      <i class="fa-solid fa-user me-1"></i> Mon compte
+    </a>
+  </div>
+  <div class="row g-3">
+    {% for store in stores %}
+      <div class="col-lg-4 col-md-6 col-12">
+        <div class="card">
+          <div class="card-body vstack gap-3">
+            <h3 class="card-title mb-0 fw-normal">
+              {{ store.name }}
+            </h3>
+            <p class="card-text">
+              {{ store.description }}
+            </p>
+            <div class="table-responsive">
+              <table class="table table-bordered mb-0">
+                <thead>
+                  <tr>
+                    <th>Produits</th>
+                    <th>Catégories</th>
+                    {% if not current_user.has_role("vendeur") %}
+                      <th>Vendeur</th>
+                    {% endif %}
+                    <th>Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{{ store.products|length }}</td>
+                    <td>{{ store.categories|length }}</td>
+                    {% if not current_user.has_role("vendeur") %}
+                      <td>
+                        {% if store.seller %}
+                          {{ store.seller.name }}
+                        {% else %}
+                          ---
+                        {% endif %}
+                      </td>
+                    {% endif %}
+                    <td>
+                      {% if store.is_deleted %}
+                        <span class="badge bg-secondary">Archive</span>
+                      {% else %}
+                        <span class="badge bg-success">Actif</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer text-end">
+            <a href="{{ url_for('stores.index', store_id=store.id) }}">
+              Gérer <i class="fa-solid fa-chevron-right small"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if not stores or stores|length == 0 %}
+    <div class="col-lg-12 col-12">
+      <p class="text-center text-secondary small">
+        <i class="fa-solid fa-info-circle me-1"></i> Vous n'avez aucune boutique à gérer pour le moment.
+      </p>
+    </div>
+  {% endif %}
+{% endblock %}

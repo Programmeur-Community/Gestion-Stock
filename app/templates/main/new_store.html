@@ -1,0 +1,33 @@
+{% extends "main/_base_main.html" %}
+
+{% block page_title %}
+  Nouvelle Boutique
+{% endblock %}
+
+{% block page_desc %}
+  Créez une nouvelle boutique et commencez à gérer son stock dès maintenant.
+{% endblock %}
+
+{% block main %}
+  <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+    <a href="{{ url_for('main.index') }}" class="btn btn-light link-primary">
+      <i class="fa-solid fa-arrow-left me-1"></i> Page d'accueil
+    </a>
+  </div>
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-12">
+      <form action="{{ url_for('main.create_store') }}" method="post" class="vstack gap-3">
+        {{ add_store_form.hidden_tag() }}
+        <div>
+          {{ add_store_form.name.label(class="form-label") }}
+          {{ add_store_form.name(class="form-control") }}
+        </div>
+        <div>
+          {{ add_store_form.description.label(class="form-label") }}
+          {{ add_store_form.description(class="form-control") }}
+        </div>
+        {{ add_store_form.submit(class="btn btn-dark") }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

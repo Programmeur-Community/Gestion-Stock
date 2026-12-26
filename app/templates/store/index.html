@@ -1,0 +1,207 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+{% block page_current %}Vue d'ensemble{% endblock %}
+{% block page_btns_actions %}
+  <a
+    href="{{ url_for('stores.store_activity_page') }}"
+    class="btn btn-outline-dark"
+    title="Activité de cette boutique"
+  >
+    <i class="fa-solid fa-list"></i>
+    <span class="d-none d-md-inline-flex ms-2">Voir l'activité</span>
+  </a>
+{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% if g.current_store.is_deleted %}
+        <div class="alert alert-dark mb-3" role="alert">
+          <p class="text-dark">Cette boutique est archivée.</p>
+          {% if current_user.has_role("admin") %}
+            <a
+              href="{{ url_for('stores.settings.index') }}"
+              class="alert-link"
+            >Restaurer dans les paramètres.</a>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-md-6 col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-3 mb-3">
+            <span class="text-uppercase text-mono text-secondary small">
+              Total produits
+            </span>
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <h1 class="card-title fw-bold lh-1">{{ stats.count_all_products }}</h1>
+          <p class="card-text text-secondary small">
+            <span class="fw-semibold">+12</span> ce mois-ci
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="div col-lg-3 col-md-6 col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-3 mb-3">
+            <span class="text-uppercase text-mono text-secondary small">
+              En stock disponible
+            </span>
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <h1 class="card-title fw-bold lh-1">
+            {{ stats.count_products_available }}
+          </h1>
+          <p class="card-text text-secondary small">
+            94.8%
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="div col-lg-3 col-md-6 col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-3 mb-3">
+            <span class="text-uppercase text-mono text-secondary small">
+              Sous seuil (Alerte)
+            </span>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h1 class="card-title fw-bold lh-1">
+            {{ stats.count_products_alert }}
+          </h1>
+          <p class="card-text text-secondary small">
+            Critique
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="div col-lg-3 col-md-6 col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-3 mb-3">
+            <span class="text-uppercase text-mono text-secondary small">
+              En rupture
+            </span>
+            <i class="fa-solid fa-flag"></i>
+          </div>
+          <h1 class="card-title fw-bold lh-1">
+            {{ stats.count_products_sold_out }}
+          </h1>
+          <p class="card-text text-secondary text-decoration-line-through small">
+            0 unité
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-lg-12 col-12">
+      <div class="vstack gap-3 text-danger border border-danger p-3">
+        <div class="hstack gap-3 w-100">
+          <i class="fa-solid fa-info-circle fs-2"></i>
+          <div>
+            <h5>
+              3 produits nécessitent un réapprovisionnement immédiat
+            </h5>
+            <p class="text-danger-emphasis">Le stock actuel a franchi le niveau de reserve d'urgence.</p>
+          </div>
+        </div>
+        <div class="hstack w-100 gap-2">
+          <a href="" class="bg-danger-subtle border border-danger text-danger-emphasis p-3 lh-2 w-100">
+            <p class="text-mono small">SKU-3120</p>
+            <p>Clavier sans fil</p>
+            <p class="fw-bold small">2 en stock</p>
+          </a>
+          <a href="" class="bg-danger-subtle border border-danger text-danger-emphasis p-3 lh-2 w-100">
+            <p class="text-mono small">SKU-3120</p>
+            <p>Clavier sans fil</p>
+            <p class="fw-bold small">2 en stock</p>
+          </a>
+          <a href="" class="bg-danger-subtle border border-danger text-danger-emphasis p-3 lh-2 w-100">
+            <p class="text-mono small">SKU-3120</p>
+            <p>Clavier sans fil</p>
+            <p class="fw-bold small">2 en stock</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      <div class="border border-bottom-0">
+        <div class="d-flex align-items-center justify-content-between gap-3 p-3">
+          <h3 class="section-title">Produits récents</h3>
+          <a
+            href="{{ url_for('stores.products.index') }}"
+            class="btn btn-outline-dark"
+          >
+            Voir tout
+          </a>
+        </div>
+        <div class="table-responsive border-top">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>SKU / RÉF</th>
+                <th>Désignation du produit</th>
+                <th>Catégorie</th>
+                <th>Fournisseur</th>
+                <th>P. Achat</th>
+                <th>P. Vente</th>
+                <th>Stock actuel</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in last_products %}
+                <tr>
+                  <td>{{ product.reference }}</td>
+                  <td>
+                    <a href="{{ url_for('stores.products.product_item', product_id=product.id) }}">
+                      {{ product.name }}
+                    </a>
+                  </td>
+                  <td>
+                    {% if product.category.name %}
+                      <a href="{{ url_for('stores.categories.category_item', category_id=product.category.id) }}">
+                        {{ product.category.name }}
+                      </a>
+                    {% else %}
+                      ---
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if product.supplier.name %}
+                      <a href="{{ url_for('stores.suppliers.supplier_item', supplier_id=product.supplier.id) }}">
+                        {{ product.supplier.name }}
+                      </a>
+                    {% else %}
+                      ---
+                    {% endif %}
+                  </td>
+                  <td>{{ product.purchase_price }} $</td>
+                  <td>{{ product.selling_price }} $</td>
+                  <td>---</td>
+                  <td>
+                    <span class="badge bg-success">Statut</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

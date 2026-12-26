@@ -1,0 +1,85 @@
+{% from "store/_macros.html" import render_nav_link %}
+
+<aside
+  class="app-sidebar offcanvas-lg offcanvas-start py-3"
+  tabindex="-1"
+  id="appSidebar"
+  aria-label="Navigation principale"
+>
+  <div class="offcanvas-header sidebar-mobile-header">
+    <button
+      type="button"
+      class="btn-close"
+      data-bs-dismiss="offcanvas"
+      data-bs-target="#appSidebar"
+      aria-label="Fermer le menu"
+    ></button>
+  </div>
+
+  <div class="sidebar-inner">
+    <div class="container-fluid">
+      <div class="overflow-hidden" style="height: 50px;" id="sidebarBrand">
+        <div class="app-brand" id="appBrand">
+          <span class="brand-mark">
+            <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+          </span>
+          <div class="d-flex flex-column lh-sm overflow-hidden" style="gap: 0.18rem;">
+            <span class="text-truncate text-capitalize">{{ g.current_store.name }}</span>
+            <span class="text-secondary text-mono small">
+              {% if current_user.roles %}
+                {{ current_user.roles[0].name.capitalize() }}
+              {% else %}
+                ---
+              {% endif %}
+            </span>
+          </div>
+        </div>
+        <a href="/" class="app-brand" id="backButton">
+          <span class="brand-mark">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </span>
+          <div class="d-flex flex-column lh-sm overflow-hidden" style="gap: 0.18rem;">
+            <span class="text-truncate text-capitalize">Retour</span>
+            <span class="text-secondary text-mono small">
+              Page d'accueil
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="container-fluid">
+      <p class="text-uppercase text-tertiary text-mono small mb-2">Navigation</p>
+
+      <nav class="sidebar-nav">
+        {{ render_nav_link("Tableau de bord", "stores.index", "fa-solid fa-chart-pie") }}
+        {{ render_nav_link("Produits", "stores.products.index", "fa-solid fa-cube") }}
+        {{ render_nav_link("Catégories", "stores.categories.index", "fa-solid fa-id-badge") }}
+        {{ render_nav_link("Mouvements", "stores.movements.index", "fa-solid fa-exchange") }}
+        {{ render_nav_link("Fournisseurs", "stores.suppliers.index", "fa-solid fa-handshake") }}
+        {% if current_user.has_role("admin") %}
+          {{ render_nav_link("Paramètres", "stores.settings.index", "fa-solid fa-gear") }}
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+
+  <div class="container-fluid text-end d-lg-block d-none">
+    <button
+      type="button"
+      class="btn btn-light border text-secondary px-2 py-1"
+      id="btnToggleReduceSidebar"
+      title="Réduire le menu"
+    >
+      <i class="fa-solid fa-chevron-left d-flex" style="font-size: 11px;"></i>
+    </button>
+  </div>
+    
+  <hr>
+
+  <div class="container-fluid">
+    <span class="small text-tertiary">Version 1.0.0</span>
+  </div>
+</aside>

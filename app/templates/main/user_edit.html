@@ -1,0 +1,204 @@
+{% extends "main/_base_main.html" %}
+
+{% block page_title %}
+  {{ user.name }}
+{% endblock %}
+
+{% block page_desc %}
+  Mettre à jour les informations de cet utilisateur.
+{% endblock %}
+
+{% block main %}
+  <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+    <a href="{{ url_for('main.users.index') }}" class="btn btn-light link-primary">
+      <i class="fa-solid fa-arrow-left me-1"></i> Tous les utilisateurs
+    </a>
+    {% if user.active %}
+      <button
+        type="button"
+        class="btn btn-light link-danger"
+        data-bs-toggle="modal"
+        data-bs-target="#modalDeactivateUser"
+      >
+        <i class="fa-solid fa-user-slash me-1"></i> Désactiver
+      </button>
+    {% else %}
+      <button
+        type="button"
+        class="btn btn-light link-success"
+        data-bs-toggle="modal"
+        data-bs-target="#modalActivateUser"
+      >
+        <i class="fa-solid fa-user-check me-1"></i> Activer
+      </button>
+    {% endif %}
+    <button
+      type="button"
+      class="btn btn-light link-danger"
+      data-bs-toggle="modal"
+      data-bs-target="#modalDeleteUser"
+    >
+      <i class="fa-solid fa-trash-can me-1"></i> Supprimer
+    </button>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-12">
+      <form action="{{ url_for('main.users.user_edit', user_id=user.id) }}" method="post" class="vstack gap-3">
+        {{ update_user_form.hidden_tag() }}
+        <div>
+          {{ update_user_form.name.label(class="form-label") }}
+          {{ update_user_form.name(class="form-control", value=user.name) }}
+        </div>
+        <div>
+          <label for="email" class="form-label">Adresse e-mail</label>
+          <div class="input-group">
+            <input type="email" class="form-control" id="email" value="{{ user.email }}" disabled>
+            <a href="mailto:{{ user.email }}" class="btn btn-secondary" title="Écrire à {{ user.email }}">
+              <i class="fa-solid fa-envelope"></i>
+            </a>
+          </div>
+          <p class="text-secondary small lh-sm mt-2">
+            L'adresse e-mail ne peut être modifiée que par le propriétaire du compte.
+          </p>
+        </div>
+        <div>
+          {{ update_user_form.phone.label(class="form-label") }}
+          <div class="input-group">
+            {{ update_user_form.phone(class="form-control", value=user.phone) }}
+            <a href="tel:{{ user.phone }}" class="btn btn-secondary" title="Appeler">
+                <i class="fa-solid fa-phone"></i>
+              </a>
+          </div>
+        </div>
+        <div>
+          {{ update_user_form.role.label(class="form-label") }}
+          {{ update_user_form.role(class="form-select") }}
+        </div>
+        {% if user.active is false %}
+          <button type="button" class="btn btn-dark" disabled>Enregistrer</button>
+        {% else %}
+          {{ update_user_form.submit(class="btn btn-dark") }}
+        {% endif %}
+        <div>
+          <p class="text-secondary small">
+            <i class="fa-solid fa-calendar me-1"></i> Dernière mise à jour : {{ user.update_datetime.strftime("%d/%m/%Y à %H:%M") }}
+          </p>
+          <p class="text-secondary small mb-2">
+            <i class="fa-solid fa-calendar me-1"></i> Créé le : {{ user.create_datetime.strftime("%d/%m/%Y à %H:%M") }}
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if user.active %}
+    <!-- Modal pour désactiver un utilisateur -->
+    <div class="modal fade bg-blur" id="modalDeactivateUser" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Désactivation</h3>
+          </div>
+          <form
+            action="{{ url_for('main.users.deactivate_user', user_id=user.id) }}"
+            method="post"
+          >
+            {{ deactivate_user_form.hidden_tag() }}
+            <div class="modal-body">
+              <p class="mb-2">Voulez-vous vraiment désactiver cet utilisateur ?</p>
+              <p>
+                Cette action déconnectera immédiatement <span class="fw-semibold">{{ user.email }}</span>
+                et l'empechera de se connecter à nouveau.
+              </p>
+              {{ deactivate_user_form.password(class="form-control mt-3") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ deactivate_user_form.submit(class="btn btn-danger w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <!-- Modal pour activer un utilisateur -->
+    <div class="modal fade bg-blur" id="modalActivateUser" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Activation</h3>
+          </div>
+          <form
+            action="{{ url_for('main.users.activate_user', user_id=user.id) }}"
+            method="post"
+          >
+            {{ activate_user_form.hidden_tag() }}
+            <div class="modal-body">
+              <p>Voulez-vous vraiment activer <span class="fw-semibold">{{ user.email }}</span> ?</p>
+              {{ activate_user_form.password(class="form-control mt-3") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ activate_user_form.submit(class="btn btn-dark w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Modal pour supprimer un utilisateur -->
+  <div class="modal fade bg-blur" id="modalDeleteUser" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Suppression</h3>
+        </div>
+        <form
+          action="{{ url_for('main.users.delete_user', user_id=user.id) }}"
+          method="post"
+        >
+          {{ delete_user_form.hidden_tag() }}
+          <div class="modal-body text-center">
+            <p class="mb-2">Voulez-vous vraiment supprimer définitivement cet utilisateur ?</p>
+            <p>
+              Cette action est irréversible et ne supprimera ni les produits,
+              ni les catégories, ni les mouvements de stocks, ni les fournisseurs créés
+              et gérés par <span class="fw-semibold">{{ user.email }}</span>.
+            </p>
+            {{ delete_user_form.password(class="form-control mt-3") }}
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ delete_user_form.submit(class="btn btn-danger w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

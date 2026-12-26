@@ -1,0 +1,85 @@
+{% extends "_base.html" %}
+
+{% block title %}
+  {{ self.page_title() }} - Gestion Stock
+{% endblock %}
+
+{% block content %}
+  <div class="vh-100 overflow-y-scroll bg-light">
+    <header class="py-4">
+      <div class="container d-flex justify-content-between align-items-center gap-3">
+        <div class="app-brand" style="width: max-content;">
+          <span class="brand-mark">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+          </span>
+          <div class="d-flex flex-column lh-sm overflow-hidden" style="gap: 0.18rem;">
+            <span class="text-truncate text-capitalize">{{ current_user.name }}</span>
+            <span class="text-secondary text-mono small">
+              {% if current_user.roles %}
+                {{ current_user.roles[0].name.capitalize() }}
+              {% else %}
+                ---
+              {% endif %}
+            </span>
+          </div>
+        </div>
+        
+        <nav class="navbar navbar-expand-md">
+          <ul class="navbar-nav flex-grow-1">
+            <li class="nav-item">
+              <a
+                href="{{ url_for('main.index') }}"
+                class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
+              >
+                Accueil
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                href="{{ url_for('main.users.index') }}"
+                class="nav-link {% if request.endpoint == 'main.users.index' %}active{% endif %}"
+              >
+                Utilisateurs
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <a
+          href="{{ url_for('main.logout') }}"
+          class="btn btn-danger"
+          title="Se déconnecter"
+        >
+          <i class="fa-solid fa-sign-out"></i>
+        </a>
+      </div>
+    </header>
+
+    <main class="min-vh-100 py-4">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8 col-12">
+            {% include "_flash_message.html" %}
+            <h1 class="display-3">{% block page_title %}{% endblock %}</h1>
+            <p class="lead text-secondary mt-2">{% block page_desc %}{% endblock %}</p>
+          </div>
+        </div>
+        
+        <hr class="mt-5 mb-3">
+
+        {% block main %}{% endblock %}
+      </div>
+    </main>
+
+    <footer class="border-top py-4">
+      <div class="container">
+        <p class="text-tertiary text-center small">
+          &copy; <span id="currentYear"></span> Gestion Stock | Tous droits réservés
+        </p>
+        <p class="text-tertiary text-center small">
+          Conçu par <a href="https://www.programmeur-community.com/" target="_blank" rel="noreferrer" class="">Programmeur</a>.
+        </p>
+      </div>
+    </footer>
+  </div>
+{% endblock %}

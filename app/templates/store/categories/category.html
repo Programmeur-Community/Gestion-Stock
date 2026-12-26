@@ -1,0 +1,110 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}{{ category.name }}{% endblock %}
+{% block page_index %}Toutes les catégories{% endblock %}
+{% block page_current %}{{ category.name }}{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <form action="{{ url_for('stores.categories.update_category', category_id=category.id) }}" method="post">
+    {{ update_category_form.hidden_tag() }}
+    <div class="row g-3 mb-5">
+      <div class="col-lg-6 col-12">
+        <div class="border">
+          <div class="p-3">
+            <h3 class="section-title">Informations générales</h3>
+          </div>
+          <div class="vstack gap-3 p-3 border-top">
+            <div>
+              {{ update_category_form.name.label(class="form-label") }}
+              {{ update_category_form.name(class="form-control", value=category.name) }}
+            </div>
+            <div>
+              {{ update_category_form.description.label(class="form-label") }}
+              <textarea name="description" id="description" class="form-control" rows="5">{{ category.description }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="row flex-wrap-reverse g-3">
+      <div class="col-lg-8 col-12">
+        <p class="text-secondary small">
+          <i class="fa-solid fa-calendar"></i> Créée le : {{ category.created_at.strftime("%d/%m/%Y à %H:%M") }}
+        </p>
+        {% if not current_user.has_role("superviseur") %}
+          <a
+            href=""
+            class="small text-secondary text-decoration-underline"
+            data-bs-toggle="modal"
+            data-bs-target="#modalDeleteCategory"
+          >
+            <i class="fa-solid fa-trash-can"></i> Supprimer cette catégorie
+          </a>
+        {% endif %}
+      </div>
+      <div class="col-lg-4 col-12">
+        <div class="d-flex gap-1">
+          <a href="{{ url_for('stores.categories.index') }}" class="btn btn-outline-dark w-100">
+            Annuler
+          </a>
+          {% if not current_user.has_role("superviseur") %}
+            {{ update_category_form.submit(class="btn btn-dark w-100") }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {% if not current_user.has_role("superviseur") %}
+    <!-- Modal pour supprimer une catégorie -->
+    <div class="modal fade bg-blur" id="modalDeleteCategory" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Suppression</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.categories.delete_category', category_id=category.id) }}"
+            method="post"
+          >
+            {{ delete_category_form.hidden_tag() }}
+            <div class="modal-body">
+              <p class="mb-2">Voulez-vous vraiment supprimer définitivement cette catégorie ?</p>
+              
+              {% if category.products|length > 0 %}
+                <div class="alert alert-warning" role="alert">
+                  <p>
+                    <span class="fw-semibold">{{ category.products|length }}</span> produits seront non-classés.
+                  </p>
+                </div>
+              {% endif %}
+              
+              {{ delete_category_form.password(class="form-control mt-3") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ delete_category_form.submit(class="btn btn-danger w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

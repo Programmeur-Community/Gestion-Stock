@@ -1,0 +1,18 @@
+{% extends "_base.html" %}
+{% from "security/_macros.html" import render_field_with_errors, render_field, render_field_errors, render_form_errors, prop_next %}
+
+{% block title %}{% endblock %}
+
+{% block content %}
+  <section class="vh-100 bg-light d-flex align-items-center" id="sectionAuthForm">
+    <div class="container-fluid">
+      <div class="row justify-content-center">
+        <div class="col-lg-4 col-md-8 col-12">
+          <div class="bg-white rounded-2 border px-4 py-5">
+            {% block form %}{% endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

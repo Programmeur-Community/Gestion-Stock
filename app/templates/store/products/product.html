@@ -1,0 +1,248 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Fiche produit : {{ product.name }}{% endblock %}
+{% block page_index %}Tous les produits{% endblock %}
+{% block page_current %}{{ product.name }}{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <form action="{{ url_for('stores.products.update_product', product_id=product.id) }}" method="post">
+    {{ update_product_form.hidden_tag() }}
+    <div class="row g-3 mb-5">
+      <div class="col-lg-7 col-12">
+        <div class="border mb-4">
+          <div class="d-flex justify-content-between align-items-center gap-3 p-3">
+            <h3 class="section-title">Informations générales</h3>
+            {% if product.is_deleted %}
+              <span class="badge bg-secondary">Archivé</span>
+            {% endif %}
+          </div>
+          <div class="vstack gap-3 p-3 border-top">
+            <div>
+              {{ update_product_form.name.label(class="form-label") }}
+              {{ update_product_form.name(class="form-control", value=product.name) }}
+            </div>
+            <div>
+              {{ update_product_form.reference.label(class="form-label") }}
+              {{ update_product_form.reference(class="form-control", value=product.reference) }}
+            </div>
+            <div>
+              {{ update_product_form.description.label(class="form-label") }}
+              <textarea name="description" id="description" class="form-control" rows="5">{{ product.description }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="border">
+          <div class="p-3">
+            <h3 class="section-title">Classification & Origine</h3>
+          </div>
+          <div class="vstack gap-3 p-3 border-top">
+            <div class="row">
+              <div class="col-6">
+                {{ update_product_form.choice_category.label(class="form-label") }}
+                {{ update_product_form.choice_category(class="form-select") }}
+              </div>
+              <div class="col-6">
+                {{ update_product_form.choice_supplier.label(class="form-label") }}
+                {{ update_product_form.choice_supplier(class="form-select") }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5 col-12">
+        <div class="border mb-4">
+          <div class="p-3">
+            <h3 class="section-title">Tarification</h3>
+          </div>
+          <div class="vstack gap-3 p-3 border-top">
+            <div class="row">
+              <div class="col-6">
+                {{ update_product_form.purchase_price.label(class="form-label") }}
+                {{ update_product_form.purchase_price(class="form-control", value=product.purchase_price) }}
+              </div>
+              <div class="col-6">
+                {{ update_product_form.selling_price.label(class="form-label") }}
+                {{ update_product_form.selling_price(class="form-control", value=product.selling_price) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border">
+          <div class="p-3">
+            <h3 class="section-title">Gestion du stock & Niveaux</h3>
+          </div>
+          <div class="vstack gap-3 p-3 border-top">
+            <div class="border p-3">
+              <p class="text-uppercase text-secondary text-mono mb-2">
+                Stock physique actuel
+              </p>
+              <p class="text-secondary">
+                <span class="text-primary fs-1 fw-bold">84</span> unités
+              </p>
+            </div>
+            <div class="row">
+              <div class="col-6">
+                {{ update_product_form.min_stock.label(class="form-label") }}
+                {{ update_product_form.min_stock(class="form-control", value=product.min_stock) }}
+              </div>
+              <div class="col-6">
+                {{ update_product_form.restocking_target.label(class="form-label") }}
+                {{ update_product_form.restocking_target(class="form-control", value=product.restocking_target) }}
+              </div>
+            </div>
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <p class="text-uppercase text-secondary text-mono">
+                  Couverture du stock (84/{{ product.restocking_target }})
+                </p>
+                <p class="fw-semibold small">84%</p>
+              </div>
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="Couverture du stock"
+                aria-valuenow="84"
+                aria-valuemin="0"
+                aria-valuemax="{{ product.restocking_target }}"
+              >
+                <div
+                  class="progress-bar bg-dark progress-bar-striped progress-bar-animated"
+                  style="width: 84%;"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="row flex-wrap-reverse g-3">
+      <div class="col-lg-8 col-12">
+        <p class="text-secondary small">
+          <i class="fa-solid fa-calendar"></i> Créé le : {{ product.created_at.strftime("%d/%m/%Y à %H:%M") }}
+        </p>
+        {% if product.is_deleted %}
+          <p class="text-secondary small">
+            <i class="fa-solid fa-calendar"></i> Archivé le : {{ product.deleted_at.strftime("%d/%m/%Y à %H:%M") }}
+          </p>
+        {% endif %}
+        {% if not current_user.has_role("superviseur") %}
+          {% if product.is_deleted %}
+            <a
+              href=""
+              class="small text-secondary text-decoration-underline"
+              data-bs-toggle="modal"
+              data-bs-target="#modalRestoreProduct"
+            >
+              <i class="fa-solid fa-archive"></i> Restaurer ce produit
+            </a>
+          {% else %}
+            <a
+              href=""
+              class="small text-secondary text-decoration-underline"
+              data-bs-toggle="modal"
+              data-bs-target="#modalArchiveProduct"
+            >
+              <i class="fa-solid fa-archive"></i> Archiver ce produit
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if product.is_deleted == False %}
+        <div class="col-lg-4 col-12">
+          <div class="d-flex gap-1">
+            <a href="{{ url_for('stores.products.index') }}" class="btn btn-outline-dark w-100">
+              Annuler
+            </a>
+            {% if not current_user.has_role("superviseur") %}
+              {{ update_product_form.submit(class="btn btn-dark w-100") }}
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if not current_user.has_role("superviseur") %}
+    <!-- Modal pour archiver le produit -->
+    <div class="modal fade bg-blur" id="modalArchiveProduct" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Archiver</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.products.archive_product', product_id=product.id) }}"
+            method="post"
+          >
+            {{ archive_product_form.hidden_tag() }}
+            <div class="modal-body">
+              <p class="mb-2">Voulez-vous vraiment archiver ce produit ?</p>
+              <p>
+                Cette action archivera automatiquement tous les mouvements de stocks appartenant à ce produit.
+                Vous pouvez le restaurer quand vous voulez.
+              </p>
+              {{ archive_product_form.password(class="form-control mt-3") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ archive_product_form.submit(class="btn btn-danger w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal pour restaurer le produit -->
+    <div class="modal fade bg-blur" id="modalRestoreProduct" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-sm"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Restaurer</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.products.restore_product', product_id=product.id) }}"
+            method="post"
+          >
+            {{ restore_product_form.hidden_tag() }}
+            <div class="modal-body">
+              <p class="mb-2">Voulez-vous vraiment restaurer ce produit ?</p>
+              {{ restore_product_form.password(class="form-control mt-3") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ restore_product_form.submit(class="btn btn-dark w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

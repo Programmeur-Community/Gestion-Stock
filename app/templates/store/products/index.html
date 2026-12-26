@@ -1,0 +1,177 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Produits{% endblock %}
+{% block page_current %}Tous les produits{% endblock %}
+{% block page_btns_actions %}
+  <button
+    type="button"
+    class="btn btn-outline-dark"
+    title="Exporter en PDF"
+  >
+    <i class="fa-solid fa-download"></i>
+    <span class="d-none d-md-inline-flex ms-2">Exporter en PDF</span>
+  </button>
+  {% if not current_user.has_role("superviseur") %}
+    <button
+      type="button"
+      class="btn btn-dark"
+      title="Nouveau produit"
+      data-bs-toggle="modal"
+      data-bs-target="#modalAddProduct"
+    >
+      <i class="fa-solid fa-add"></i>
+      <span class="d-none d-md-inline-flex ms-2">Nouveau produit</span>
+    </button>
+  {% endif %}
+{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-lg-12 col-12">
+      <form action="{{ url_for('stores.products.index') }}" method="get">
+        {{ search_product_form.hidden_tag() }}
+        <div class="input-group">
+          {{ search_product_form.search_term(class="form-control", value=query) }}
+          {% if query %}
+            <a href="{{ url_for('stores.products.index') }}" class="btn btn-dark" title="Effacer">
+              <i class="fa-solid fa-xmark"></i>
+            </a>
+          {% else %}
+            <button type="submit" class="btn btn-dark" title="Rechercher">
+              <i class="fa-solid fa-search"></i>
+            </button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      <div class="border">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>SKU / RÉF</th>
+                <th>Désignation du produit</th>
+                <th>Catégorie</th>
+                <th>Fournisseur</th>
+                <th>P. Achat</th>
+                <th>P. Vente</th>
+                <th>Stock actuel</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+                <tr>
+                  <td>{{ product.reference }}</td>
+                  <td>
+                    <a href="{{ url_for('stores.products.product_item', product_id=product.id) }}">
+                      {{ product.name }}
+                    </a>
+                  </td>
+                  <td>
+                    {% if product.category %}
+                      <a href="{{ url_for('stores.categories.category_item', category_id=product.category.id) }}">
+                        {{ product.category.name }}
+                      </a>
+                    {% else %}
+                      ---
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if product.supplier %}
+                      <a href="{{ url_for('stores.suppliers.supplier_item', supplier_id=product.supplier.id) }}">
+                        {{ product.supplier.name }}
+                      </a>
+                    {% else %}
+                      ---
+                    {% endif %}
+                  </td>
+                  <td>{{ product.purchase_price }} $</td>
+                  <td>{{ product.selling_price }} $</td>
+                  <td>---</td>
+                  <td>
+                    <span class="badge bg-success">Statut</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-3">
+          <p class="small text-secondary text-mono">
+            Affichage de 1 à 5 sur 139 produits
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if not current_user.has_role("superviseur") %}
+    <!-- Modal pour ajouter un produit -->
+    <div class="modal fade bg-blur" id="modalAddProduct" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Nouveau produit</h3>
+          </div>
+          <div class="modal-body">
+            <form
+              action="{{ url_for('stores.products.create_product') }}"
+              method="post"
+              class="vstack gap-3"
+            >
+              {{ add_product_form.hidden_tag() }}
+              <div>
+                {{ add_product_form.name.label(class="form-label") }}
+                {{ add_product_form.name(class="form-control") }}
+              </div>
+              <div>
+                {{ add_product_form.description.label(class="form-label") }}
+                {{ add_product_form.description(class="form-control") }}
+              </div>
+              <div>
+                {{ add_product_form.reference.label(class="form-label") }}
+                {{ add_product_form.reference(class="form-control") }}
+              </div>
+              <div>
+                {{ add_product_form.purchase_price.label(class="form-label") }}
+                {{ add_product_form.purchase_price(class="form-control") }}
+              </div>
+              <div>
+                {{ add_product_form.selling_price.label(class="form-label") }}
+                {{ add_product_form.selling_price(class="form-control") }}
+              </div>
+              <div>
+                {{ add_product_form.min_stock.label(class="form-label") }}
+                {{ add_product_form.min_stock(class="form-control") }}
+              </div>
+              {{ add_product_form.submit(class="btn btn-dark w-100") }}
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

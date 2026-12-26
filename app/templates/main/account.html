@@ -1,0 +1,81 @@
+{% extends "main/_base_main.html" %}
+
+{% block page_title %}Mon compte{% endblock %}
+
+{% block page_desc %}
+  Gérez votre compte {{ current_user.roles[0].name }}, vos identifiants de connexion, etc.
+{% endblock %}
+
+{% block main %}
+  <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+    <a href="{{ url_for('main.index') }}" class="btn btn-light link-primary">
+      <i class="fa-solid fa-arrow-left me-1"></i> Page d'accueil
+    </a>
+  </div>
+  <div class="row justify-content-center g-3">
+    {% if current_user.has_role("admin") %}
+      <div class="col-lg-6 col-12">
+        <div class="bg-white border">
+          <div class="p-3 pb-0">
+            <p class="text-uppercase text-secondary text-mono">Informations générales</p>
+          </div>
+          <hr>
+          <form action="{{ url_for('main.manage_account') }}" method="post" class="vstack gap-3 p-3 pt-0">
+            {{ account_user_form.hidden_tag() }}
+            <div>
+              {{ account_user_form.name.label(class="form-label") }}
+              {{ account_user_form.name(class="form-control", value=current_user.name) }}
+            </div>
+            <div>
+              {{ account_user_form.phone.label(class="form-label") }}
+              {{ account_user_form.phone(class="form-control", value=current_user.phone) }}
+            </div>
+            <span class="text-secondary small">
+              Ces informations sont visibles par tous les utilisateurs ayant le rôle <span class="fw-semibold">Admin</span>
+              ou <span class="fw-semibold">Superviseur</span>.
+            </span>
+            {{ account_user_form.submit(class="btn btn-dark") }}
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="col-lg-6 col-12">
+      <div class="bg-white border">
+        <div class="p-3 pb-0">
+          <p class="text-uppercase text-secondary text-mono">Identifiants de connexion</p>
+        </div>
+        <hr>
+        <div class="vstack gap-3 p-3 pt-0">
+          <div>
+            <label for="email" class="form-label">Adresse e-mail</label>
+            <div class="input-group">
+              <input type="email" id="name" class="form-control" value="{{ current_user.email }}" disabled>
+              <a href="{{ url_for_security('change_email') }}" class="btn btn-dark">
+                Changer
+              </a>
+            </div>
+            {% if current_user.confirmed_at %}
+              <span class="text-success small">
+                Adresse e-mail vérifiée
+              </span>
+            {% else %}
+              <span class="text-danger small">
+                Une vérification est requise
+              </span>
+            {% endif %}
+          </div>
+          <div>
+            <label for="password" class="form-label">Mot de passe</label>
+            <div class="input-group">
+              <input type="password" id="name" class="form-control" value="●●●●●●●●●●●●●●●" disabled>
+              <a href="{{ url_for_security('change_password') }}" class="btn btn-dark">
+                Changer
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

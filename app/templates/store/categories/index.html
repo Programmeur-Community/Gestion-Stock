@@ -1,0 +1,115 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Catégories{% endblock %}
+{% block page_current %}Toutes les catégories{% endblock %}
+{% block page_btns_actions %}
+  {% if not current_user.has_role("superviseur") %}
+    <button
+      type="button"
+      class="btn btn-dark"
+      title="Nouvelle catégorie"
+      data-bs-toggle="modal"
+      data-bs-target="#modalAddCategory"
+    >
+      <i class="fa-solid fa-add"></i>
+      <span class="d-none d-md-inline-flex ms-2">Nouvelle catégorie</span>
+    </button>
+  {% endif %}
+{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      <form action="{{ url_for('stores.categories.index') }}" method="get" class="mb-3">
+        {{ search_category_form.hidden_tag() }}
+        <div class="input-group">
+          {{ search_category_form.search_term(class="form-control", value=query) }}
+          {% if query %}
+            <a href="{{ url_for('stores.categories.index') }}" class="btn btn-dark" title="Effacer">
+              <i class="fa-solid fa-xmark"></i>
+            </a>
+          {% else %}
+            <button type="submit" class="btn btn-dark" title="Rechercher">
+              <i class="fa-solid fa-search"></i>
+            </button>
+          {% endif %}
+        </div>
+      </form>
+      <div class="border border-bottom-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Nom de la catégorie</th>
+                <th>Nombre de produits</th>
+                <th>Date de création</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for category in categories %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>
+                    <a href="{{ url_for('stores.categories.category_item', category_id=category.id) }}">
+                      {{ category.name }}
+                    </a>
+                  </td>
+                  <td>{{ category.products|length }}</td>
+                  <td>{{ category.created_at.strftime("%d/%m/%Y à %H:%M") }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if not current_user.has_role("superviseur") %}
+    <!-- Modal pour ajouter une catégorie -->
+    <div class="modal fade bg-blur" id="modalAddCategory" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Nouvelle catégorie</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.categories.create_category') }}"
+            method="post"
+          >
+            <div class="modal-body vstack gap-3">
+              {{ add_category_form.hidden_tag() }}
+              <div>
+                {{ add_category_form.name.label(class="form-label") }}
+                {{ add_category_form.name(class="form-control") }}
+              </div>
+              <div>
+                {{ add_category_form.description.label(class="form-label") }}
+                {{ add_category_form.description(class="form-control") }}
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ add_category_form.submit(class="btn btn-dark w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

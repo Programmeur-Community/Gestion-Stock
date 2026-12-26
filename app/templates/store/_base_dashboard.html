@@ -1,0 +1,64 @@
+{% extends "_base.html" %}
+{% from "store/_macros.html" import render_sidebar %}
+
+{% set index_url_page = request.blueprint + ".index" %}
+{% set url_split = request.url.split("/") %}
+{% set url_join = "/".join(url_split[3:-1]) %}
+{% set url_back = "/" + url_join %}
+
+{% block title %}
+  {{ self.page_title() }} – {{ g.current_store.name }}
+{% endblock %}
+
+{% block content %}
+  <div class="d-flex vh-100">
+    {% include "store/_sidebar.html" %}
+    {% include "store/_sidebar_reduced.html" %}
+
+    <main class="flex-fill overflow-y-scroll pb-3">
+      <div class="position-sticky top-0 bg-white z-3 pt-3">
+        <div class="container-fluid vstack gap-1" style="height: 50px;">
+          <div class="d-flex justify-content-between gap-3">
+            <div class="d-flex overflow-hidden gap-2">
+              <button
+                class="btn btn-outline-dark d-block d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#appSidebar"
+                aria-controls="appSidebar"
+                aria-label="Ouvrir le menu"
+              >
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+              </button>
+              <div class="overflow-hidden w-100">
+                <ol class="breadcrumb flex-nowrap text-mono text-uppercase small mb-0">
+                  {% if self.page_index() %}
+                    <li class="breadcrumb-item text-truncate">
+                      <a href="{{ url_for(index_url_page) }}">{% block page_index %}{% endblock %}</a>
+                    </li>
+                  {% endif %}
+                  {% if self.page_last() %}
+                    <li class="breadcrumb-item text-truncate">
+                      <a href="{{ url_back }}">{% block page_last %}{% endblock %}</a>
+                    </li>
+                  {% endif %}
+                  <li class="breadcrumb-item text-truncate active">{% block page_current %}{% endblock %}</li>
+                </ol>
+                <h1 class="text-truncate fs-3">{% block page_title %}{% endblock %}</h1>
+              </div>
+            </div>
+            <div class="hstack gap-2">
+              {% block page_btns_actions %}{% endblock %}
+            </div>
+          </div>
+        </div>
+
+        <hr>
+      </div>
+
+      <section class="container-fluid pt-2">
+        {% block main_content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+{% endblock %}

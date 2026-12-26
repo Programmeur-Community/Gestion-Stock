@@ -1,0 +1,263 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Mettre à jour : {{ store.name }}{% endblock %}
+{% block page_index %}Toutes les boutiques{% endblock %}
+{% block page_last %}{{ store.name }}{% endblock %}
+{% block page_current %}Mettre à jour{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <form action="{{ url_for('stores.update_store', store_id=store.id) }}" method="post">
+    {{ update_store_form.hidden_tag() }}
+    <div class="row g-3 mb-5">
+      <div class="col-lg-6 col-12">
+        <div class="border">
+          <div class="d-flex justify-content-between align-items-center gap-3 p-3 pb-0">
+            <h3 class="section-title">Informations générales</h3>
+            {% if store.is_deleted %}
+              <span class="badge bg-secondary">Archivé</span>
+            {% endif %}
+          </div>
+          <hr>
+          <div class="vstack gap-3 p-3 pt-0">
+            <div>
+              {{ update_store_form.name.label(class="form-label") }}
+              {{ update_store_form.name(class="form-control", value=store.name) }}
+            </div>
+            <div>
+              {{ update_store_form.description.label(class="form-label") }}
+              <textarea name="description" id="description" class="form-control" rows="5">{% if store.description %}{{ store.description }}{% endif %}</textarea>
+            </div>
+            <div>
+              <label for="seller_lbl" class="form-label">Vendeur</label>
+              <div class="input-group">
+                {% if store.seller %}
+                  <input
+                    type="text"
+                    id="seller_lbl"
+                    class="form-control"
+                    value="{{ store.seller.name }}"
+                    disabled
+                  >
+                  {% if current_user.has_role("admin") %}
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalRemoveSeller"
+                    >
+                      Retirer
+                    </button>
+                  {% endif %}
+                {% else %}
+                  {% if current_user.has_role("admin") %}
+                    <button
+                      type="button"
+                      class="btn btn-dark w-100"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalAffectSeller"
+                    >
+                      Affecter
+                    </button>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="row flex-wrap-reverse g-3">
+      <div class="col-lg-8 col-12">
+        <p class="text-secondary small">
+          <i class="fa-solid fa-calendar"></i> Créée le : {{ store.created_at.strftime("%d/%m/%Y à %H:%M") }}
+        </p>
+        {% if store.is_deleted %}
+          <a
+            href=""
+            class="small text-secondary text-decoration-underline"
+            data-bs-toggle="modal"
+            data-bs-target="#modalRestoreStore"
+          >
+            <i class="fa-solid fa-archive"></i> Restaurer cette boutique
+          </a>
+        {% else %}
+          <a
+            href=""
+            class="small text-secondary text-decoration-underline"
+            data-bs-toggle="modal"
+            data-bs-target="#modalArchiveStore"
+          >
+            <i class="fa-solid fa-archive"></i> Archiver cette boutique
+          </a>
+        {% endif %}
+      </div>
+      {% if store.is_deleted == False %}
+        <div class="col-lg-4 col-12">
+          <div class="d-flex gap-1">
+            <a href="{{ url_for('stores.store_item', store_id=store.id) }}" class="btn btn-outline-dark w-100">
+              Annuler
+            </a>
+            {{ update_store_form.submit(class="btn btn-dark w-100") }}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Modal pour affecter un vendeur -->
+  <div class="modal fade bg-blur" id="modalAffectSeller" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-md"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Affecter un vendeur</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.update_store', store_id=store.id) }}"
+          method="post"
+        >
+          {{ assign_seller_form.hidden_tag() }}
+          <div class="modal-body vstack gap-3">
+            <div>
+              {{ assign_seller_form.choice_seller.label(class="form-label") }}
+              {{ assign_seller_form.choice_seller(class="form-select") }}
+            </div>
+            <div>
+              {{ assign_seller_form.password.label(class="form-label") }}
+              {{ assign_seller_form.password(class="form-control") }}
+            </div>
+            <p class="text-secondary small">
+              Note : Ce vendeur ne verra que les produits crées dans cette boutique.
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ assign_seller_form.submit(class="btn btn-dark w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal pour retirer un vendeur -->
+  <div class="modal fade bg-blur" id="modalRemoveSeller" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-md"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Retirer le vendeur</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.update_store', store_id=store.id) }}"
+          method="post"
+        >
+          {{ remove_seller_form.hidden_tag() }}
+          <div class="modal-body vstack gap-3">
+            <p>Voulez-vous vraiment retirer <span class="fw-semibold">{{ store.seller.name }} ({{ store.seller.email }})</span>
+              de cette boutique ?
+            </p>
+            {{ remove_seller_form.password(class="form-control") }}
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ remove_seller_form.submit(class="btn btn-danger w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal pour archiver la boutique -->
+  <div class="modal fade bg-blur" id="modalArchiveStore" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-md"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Archiver</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.archive_store', store_id=store.id) }}"
+          method="post"
+        >
+          {{ archive_store_form.hidden_tag() }}
+          <div class="modal-body text-center">
+            <p class="mb-2">Voulez-vous vraiment archiver cette boutique ?</p>
+            <p>
+              Cette action archivera automatiquement tous les produits, les catégories,
+              et les mouvements de stocks appartenant à cette boutique.
+              Vous pouvez la restaurer quand vous voulez.
+            </p>
+            {{ archive_store_form.password(class="form-control mt-3") }}
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ archive_store_form.submit(class="btn btn-danger w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal pour restaurer la boutique -->
+  <div class="modal fade bg-blur" id="modalRestoreStore" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-sm"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Restaurer</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.restore_store', store_id=store.id) }}"
+          method="post"
+        >
+          {{ restore_store_form.hidden_tag() }}
+          <div class="modal-body">
+            <p class="mb-2">Voulez-vous vraiment restaurer cette boutique ?</p>
+            {{ restore_store_form.password(class="form-control mt-3") }}
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ restore_store_form.submit(class="btn btn-dark w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

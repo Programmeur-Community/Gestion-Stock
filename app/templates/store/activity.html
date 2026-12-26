@@ -1,0 +1,102 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Activité{% endblock %}
+{% block page_index %}Vue d'ensemble{% endblock %}
+{% block page_current %}Activité{% endblock %}
+{% block page_btns_actions %}
+  <button
+    type="button"
+    class="btn btn-outline-dark"
+    title="Activité de cette boutique"
+    data-bs-toggle=""
+    data-bs-target="#"
+  >
+    <i class="fa-solid fa-download"></i>
+    <span class="d-none d-md-inline-flex ms-2">Exporter PDF/CSV</span>
+  </button>
+{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      <div class="border">
+        <div class="p-3">
+          <h3 class="section-title">Activité récente</h3>
+          <p class="text-secondary text-mono mt-2 small">30 derniers jours</p>
+        </div>
+        <div class="table-responsive border-top">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Date & Heure</th>
+                <th>SHU / Réf</th>
+                <th>Désignation produit</th>
+                <th>Catégorie</th>
+                <th>Mouvement</th>
+                <th>Quantité</th>
+                <th>Vendeur</th>
+                <th>Nouveau stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-movement-id="">
+                <td>Aujourd'hui, 14:32</td>
+                <td>SKU-9042</td>
+                <td>Cable Ethernet RJ45 Cat6 10m</td>
+                <td>Cablage & Réseau</td>
+                <td>
+                  <span class="badge bg-success">Entrée</span>
+                </td>
+                <td>+50</td>
+                <td>David B.</td>
+                <td>142</td>
+              </tr>
+              <tr>
+                <td>Aujourd'hui, 14:32</td>
+                <td>SKU-9042</td>
+                <td>Clavier mécanique sans fil ISO-FR</td>
+                <td>Périphériques</td>
+                <td>
+                  <span class="badge bg-danger">Sortie</span>
+                </td>
+                <td>+50</td>
+                <td>David B.</td>
+                <td>142</td>
+              </tr>
+              <tr>
+                <td>Aujourd'hui, 14:32</td>
+                <td>SKU-9042</td>
+                <td>Clavier mécanique sans fil ISO-FR</td>
+                <td>Périphériques</td>
+                <td>
+                  <span class="badge bg-success">Entrée</span>
+                </td>
+                <td>+50</td>
+                <td>David B.</td>
+                <td>142</td>
+              </tr>
+              <tr>
+                <td>Aujourd'hui, 14:32</td>
+                <td>SKU-9042</td>
+                <td>Clavier mécanique sans fil ISO-FR</td>
+                <td>Périphériques</td>
+                <td>
+                  <span class="badge bg-success">Entrée</span>
+                </td>
+                <td>+50</td>
+                <td>David B.</td>
+                <td>142</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-3">
+          <p class="small text-secondary text-mono">
+            Affichage de 1 à 4 sur 326 mouvements enregistrés
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

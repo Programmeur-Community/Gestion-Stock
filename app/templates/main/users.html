@@ -1,0 +1,85 @@
+{% extends "main/_base_main.html" %}
+
+{% block page_title %}
+  Utilisateurs
+{% endblock %}
+
+{% block page_desc %}
+  Gestion des utilisateurs
+{% endblock %}
+
+{% block main %}
+  <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+    {% if current_user.has_role("admin") %}
+      <a href="{{ url_for('main.users.create_user') }}" class="btn btn-light link-primary">
+        <i class="fa-solid fa-user-plus me-1"></i> Nouvel utilisateur
+      </a>
+    {% endif %}
+  </div>
+  <div class="row g-3">
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered mb-0">
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Nom</th>
+            <th>E-mail</th>
+            <th>Téléphone</th>
+            <th>Rôle</th>
+            <th>Dernière connexion</th>
+            <th>Statut du compte</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <a href="{{ url_for('main.users.user_edit', user_id=user.id) }}">
+                  {{ user.name }}
+                </a>
+              </td>
+              <td>
+                <a href="mailto:{{ user.email }}">
+                  {{ user.email }}
+                </a>
+              </td>
+              {% if user.phone %}
+                <td>
+                  <a href="tel:{{ user.phone }}">
+                    {{ user.phone }}
+                  </a>
+                </td>
+              {% else %}
+                <td>---</td>
+              {% endif %}
+              <td>
+                {% if user.roles[0].name == "admin" %}
+                  <span class="badge bg-danger">Admin</span>
+                {% elif user.roles[0].name == "superviseur" %}
+                  <span class="badge bg-warning">Superviseur</span>
+                {% elif user.roles[0].name == "vendeur" %}
+                  <span class="badge bg-primary">Vendeur</span>
+                {% else %}
+                  <span>---</span>
+                {% endif %}
+              </td>
+              {% if user.current_login_at %}
+                <td>{{ user.current_login_at.strftime("%d/%m/%Y à %H:%M") }}</td>
+              {% else %}
+                <td>---</td>
+              {% endif %}
+              <td>
+                {% if user.active %}
+                  <span class="badge bg-success">Actif</span>
+                {% else %}
+                  <span class="badge bg-danger">Désactivé</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

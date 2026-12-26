@@ -1,0 +1,314 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}Paramètres{% endblock %}
+{% block page_current %}Gérer les accès{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7 col-12">
+      <div class="border">
+        <div class="d-flex justify-content-between align-items-center gap-3 p-3">
+          <h3 class="section-title">Gestion des utilisateurs</h3>
+        </div>
+        <div class="vstack gap-3 p-3 border-top">
+          <!-- Vendeur -->
+          <div class="border p-3">
+            <p class="text-uppercase text-secondary text-mono mb-3">
+              Vendeur
+            </p>
+            {% if g.current_store.seller %}
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <img
+                  src="{{ url_for('static', filename='images/user.png') }}"
+                  alt="Photo de profil"
+                  class="object-fit-cover rounded-circle"
+                  style="width: 50px; height: 50px;"
+                >
+                <div>
+                  <a
+                    href="{{ url_for('main.users.user_edit', user_id=g.current_store.seller.id) }}"
+                    class="text-dark fw-semibold"
+                  >
+                    {{ g.current_store.seller.name }}
+                  </a>
+                  <p class="text-secondary small">
+                    {{ g.current_store.seller.email }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline-dark ms-auto"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalAddSeller"
+                >
+                  <i class="fa-solid fa-exchange me-1"></i> Changer
+                </button>
+              </div>
+            {% else %}
+              <button
+                type="button"
+                class="btn btn-outline-dark ms-auto w-100"
+                data-bs-toggle="modal"
+                data-bs-target="#modalAddSeller"
+              >
+                <i class="fa-solid fa-add me-1"></i> Ajouter un vendeur
+              </button>
+            {% endif %}
+          </div>
+          <!-- Les superviseurs -->
+          <div class="border p-3">
+            <p class="text-uppercase text-secondary text-mono mb-3">
+              Superviseurs
+            </p>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>E-mail</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>David</td>
+                    <td>david@gmail.com</td>
+                    <td>Aujourd'hui</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline-dark ms-auto w-100"
+              data-bs-toggle="modal"
+              data-bs-target="#"
+            >
+              <i class="fa-solid fa-add me-1"></i> Ajouter un superviseur
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5 col-12">
+      <div class="border mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3 p-3">
+          <h3 class="section-title">Informations générales</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.settings.update_store') }}"
+          method="post"
+          class="vstack gap-3 p-3 border-top"
+        >
+          {{ update_store_form.hidden_tag() }}
+          <div>
+            {{ update_store_form.name.label(class="form-label") }}
+            {{ update_store_form.name(class="form-control", value=g.current_store.name) }}
+          </div>
+          <div>
+            {{ update_store_form.description.label(class="form-label") }}
+            <textarea name="description" id="description" class="form-control" rows="5">{{ g.current_store.description }}</textarea>
+          </div>
+          <div class="hstack gap-2">
+            <input type="reset" value="Réinitialiser" class="btn btn-outline-dark w-50">
+            {{ update_store_form.submit(class="btn btn-dark w-50") }}
+          </div>
+        </form>
+      </div>
+      <div class="border p-3 text-secondary small">
+        <p>
+          Etat de la boutique : {% if g.current_store.is_deleted %}<span class="text-danger">Archivé</span>{% else %}<span class="text-success">Actif</span>{% endif %}
+        </p>
+        <p>Dernière mise à jour :</p>
+        <p>Date de création : {{ g.current_store.created_at.strftime("%d/%m/%Y à %H:%M") }}</p>
+        
+        <hr>
+
+        <div class="hstack gap-3">
+          {% if g.current_store.is_deleted %}
+            <a
+              href=""
+              class="text-secondary"
+              data-bs-toggle="modal"
+              data-bs-target="#modalRestoreStore"
+            >
+              Restaurer
+            </a>
+          {% else %}
+            <a
+              href=""
+              class="text-secondary"
+              data-bs-toggle="modal"
+              data-bs-target="#modalArchiveStore"
+            >
+              Archiver
+            </a>
+          {% endif %}
+          <a
+            href=""
+            class="text-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#modalDeleteStore"
+          >
+            Supprimer
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal pour ajouter un vendeur -->
+  <div class="modal fade bg-blur" id="modalAddSeller" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Nouveau vendeur</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.settings.assign_seller') }}"
+          method="post"
+        >
+          {{ assign_seller_form.hidden_tag() }}
+          <div class="modal-body vstack gap-3">
+            <div>
+              {{ assign_seller_form.choice_seller.label(class="form-label") }}
+              {{ assign_seller_form.choice_seller(class="form-select") }}
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ assign_seller_form.submit(class="btn btn-dark w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% if g.current_store.is_deleted %}
+    <!-- Modal pour restaurer la boutique -->
+    <div class="modal fade bg-blur" id="modalRestoreStore" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Restaurer</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.settings.restore_store') }}"
+            method="post"
+          >
+            {{ restore_store_form.hidden_tag() }}
+            <div class="modal-body">
+              <p class="mb-3">Voulez-vous vraiment restaurer cette boutique ?</p>
+              {{ restore_store_form.password(class="form-control") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ restore_store_form.submit(class="btn btn-dark w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <!-- Modal pour archiver la boutique -->
+    <div class="modal fade bg-blur" id="modalArchiveStore" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Archiver</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.settings.archive_store') }}"
+            method="post"
+          >
+            {{ archive_store_form.hidden_tag() }}
+            <div class="modal-body">
+              <p class="mb-3">Voulez-vous vraiment archiver cette boutique ?</p>
+              {{ archive_store_form.password(class="form-control") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ archive_store_form.submit(class="btn btn-dark w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Modal pour supprimer la boutique -->
+  <div class="modal fade bg-blur" id="modalDeleteStore" tabindex="-1">
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Suppression</h3>
+        </div>
+        <form
+          action="{{ url_for('stores.settings.delete_store') }}"
+          method="post"
+        >
+          {{ delete_store_form.hidden_tag() }}
+          <div class="modal-body">
+            <p class="mb-3">Voulez-vous vraiment supprimer définitivement cette boutique ?</p>
+
+            {% if all_products_count != 0 or all_categories_count != 0 or all_suppliers_count != 0 %}
+              <div class="alert alert-warning mb-3">
+                <p>Seront supprimés automatiquement :</p>
+                <ul class="ps-3" style="list-style: circle;">
+                  <li>{{ all_products_count }} produit(s)</li>
+                  <li>{{ all_categories_count }} catégorie(s)</li>
+                  <li>{{ all_suppliers_count }} fournisseur(s)</li>
+                </ul>
+              </div>
+            {% endif %}
+
+            {{ delete_store_form.password(class="form-control") }}
+          </div>
+          <div class="modal-footer">
+            <button
+              type="reset"
+              class="btn btn-outline-dark w-100"
+              data-bs-dismiss="modal"
+            >
+              Annuler
+            </button>
+            {{ delete_store_form.submit(class="btn btn-danger w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "store/_base_dashboard.html" %}
+
+{% block page_title %}{{ supplier.name }}{% endblock %}
+{% block page_index %}Tous les fournisseurs{% endblock %}
+{% block page_current %}{{ supplier.name }}{% endblock %}
+
+{% block main_content %}
+  <div class="row">
+    <div class="col-lg-12 col-12">
+      {% include "_flash_message.html" %}
+    </div>
+  </div>
+
+  <form action="{{ url_for('stores.suppliers.update_supplier', supplier_id=supplier.id) }}" method="post">
+    {{ update_supplier_form.hidden_tag() }}
+    <div class="row g-3 mb-5">
+      <div class="col-lg-6 col-12">
+        <div class="border">
+          <div class="p-3">
+            <h3 class="section-title">Informations générales</h3>
+          </div>
+          <div class="vstack gap-3 p-3 border-top">
+            <div>
+              {{ update_supplier_form.name.label(class="form-label") }}
+              {{ update_supplier_form.name(class="form-control", value=supplier.name) }}
+            </div>
+            <div>
+              {{ update_supplier_form.email.label(class="form-label") }}
+              <div class="input-group">
+                {{ update_supplier_form.email(class="form-control", value=supplier.email) }}
+                <a href="mailto:{{ supplier.email }}" class="btn btn-secondary" title="Écrire à {{ supplier.email }}">
+                  <i class="fa-solid fa-envelope"></i>
+                </a>
+              </div>
+            </div>
+            <div>
+              {{ update_supplier_form.phone.label(class="form-label") }}
+              <div class="input-group">
+                {{ update_supplier_form.phone(class="form-control", value=supplier.phone) }}
+                <a href="tel:{{ supplier.phone }}" class="btn btn-secondary" title="Appeler au {{ supplier.phone }}">
+                  <i class="fa-solid fa-phone"></i>
+                </a>
+              </div>
+            </div>
+            <div>
+              {{ update_supplier_form.address.label(class="form-label") }}
+              <textarea name="address" id="address" rows="5" class="form-control">{{ supplier.address }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="row flex-wrap-reverse g-3">
+      <div class="col-lg-8 col-12">
+        <p class="text-secondary small">
+          <i class="fa-solid fa-calendar"></i> Créée le : {{ supplier.created_at.strftime("%d/%m/%Y à %H:%M") }}
+        </p>
+        {% if not current_user.has_role("superviseur") %}
+          <a
+            href=""
+            class="small text-secondary text-decoration-underline"
+            data-bs-toggle="modal"
+            data-bs-target="#modalDeleteSupplier"
+          >
+            <i class="fa-solid fa-trash-can"></i> Supprimer ce fournisseur
+          </a>
+        {% endif %}
+      </div>
+      <div class="col-lg-4 col-12">
+        <div class="d-flex gap-1">
+          <a href="{{ url_for('stores.suppliers.index') }}" class="btn btn-outline-dark w-100">
+            Annuler
+          </a>
+          {% if not current_user.has_role("superviseur") %}
+            {{ update_supplier_form.submit(class="btn btn-dark w-100") }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {% if not current_user.has_role("superviseur") %}
+    <!-- Modal pour supprimer un fournisseur -->
+    <div class="modal fade bg-blur" id="modalDeleteSupplier" tabindex="-1">
+      <div
+        class="modal-dialog modal-dialog-centered modal-md"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">Suppression</h3>
+          </div>
+          <form
+            action="{{ url_for('stores.suppliers.delete_supplier', supplier_id=supplier.id) }}"
+            method="post"
+          >
+            {{ delete_supplier_form.hidden_tag() }}
+            <div class="modal-body text-center">
+              <p class="mb-2">Voulez-vous vraiment supprimer définitivement ce fournisseur ?</p>
+              {% if supplier.products|length > 0 %}
+                <div class="alert alert-warning" role="alert">
+                  <span class="fw-semibold">{{ supplier.products|length }}</span> produits seront sans origine.
+                </div>
+              {% endif %}
+              {{ delete_supplier_form.password(class="form-control mt-3") }}
+            </div>
+            <div class="modal-footer">
+              <button
+                type="reset"
+                class="btn btn-outline-dark w-100"
+                data-bs-dismiss="modal"
+              >
+                Annuler
+              </button>
+              {{ delete_supplier_form.submit(class="btn btn-danger w-100") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
